@@ -20,8 +20,8 @@
   <ItemGroup>
     <!-- Logging.Abstractions: the stores take an optional ILogger<T>. Http: AlbumArtCache resolves an
          IHttpClientFactory. Neither pulls in MAUI. -->
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.9" />
-    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.9" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" />
     <PackageReference Include="Net.Codecrete.QrCodeGenerator" Version="3.0.0" />
   </ItemGroup>
 
