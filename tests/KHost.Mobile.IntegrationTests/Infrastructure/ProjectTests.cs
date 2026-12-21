@@ -159,28 +159,44 @@ public sealed class ProjectTests : IDisposable
 
         using var provider = BuildProvider(_ => configured++);
 
-        Assert.Equal(9, configured);
+        Assert.Equal(10, configured);
     }
 
     [Fact]
-    public void Search_resolves_to_its_fallback_chain()
+    public void Search_and_cover_art_resolve_to_their_fallback_chains()
     {
         // Deezer is ending keyless access; registering a vendor straight onto the interface again would quietly
-        // drop the iTunes fallback.
+        // drop the iTunes / MusicBrainz fallbacks.
         using var provider = BuildProvider();
 
         Assert.IsType<global::KHost.Mobile.Clients.Fallback.FallbackSongSearch>(provider.GetRequiredService<ISongSearch>());
+        Assert.IsType<global::KHost.Mobile.Clients.Fallback.FallbackCoverArtLookup>(provider.GetRequiredService<ICoverArtLookup>());
     }
 
     [Fact]
-    public void The_search_chain_remembers_an_outage_across_resolves()
+    public void Both_fallback_chains_share_one_outage_and_musicbrainz_one_throttle()
     {
-        // A per-resolve copy would forget a Deezer outage between keystrokes and pay for a dead request each time.
+        // Per-resolve copies would forget an outage between keystrokes and let parallel art lookups break
+        // MusicBrainz's one-request-a-second limit.
         using var provider = BuildProvider();
 
         Assert.Same(
             provider.GetRequiredService<global::KHost.Mobile.Clients.Fallback.PrimaryOutage>(),
             provider.GetRequiredService<global::KHost.Mobile.Clients.Fallback.PrimaryOutage>());
+        Assert.Same(
+            provider.GetRequiredService<global::KHost.Mobile.Clients.MusicBrainz.MusicBrainzThrottle>(),
+            provider.GetRequiredService<global::KHost.Mobile.Clients.MusicBrainz.MusicBrainzThrottle>());
+    }
+
+    [Fact]
+    public void The_musicbrainz_client_identifies_the_app()
+    {
+        // MusicBrainz blocks anonymous clients; without the User-Agent every cover lookup would fail.
+        using var provider = BuildProvider();
+        var factory = provider.GetRequiredService<IHttpClientFactory>();
+
+        var musicBrainz = factory.CreateClient(nameof(global::KHost.Mobile.Clients.MusicBrainz.MusicBrainzCoverArtLookup));
+        Assert.Contains("KHostCue", musicBrainz.DefaultRequestHeaders.UserAgent.ToString());
     }
 
     [Fact]

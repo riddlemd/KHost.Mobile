@@ -74,7 +74,7 @@ internal sealed class SongEnricher(
         }
 
         // The iTunes match carries the cover for free — capture it so enabling album art later is instant. When
-        // iTunes has none and album art is on, fall back to Deezer (art only — never its unreliable year/genre).
+        // iTunes has none and album art is on, fall back to Deezer, then MusicBrainz (art only — never a year/genre from them).
         var artUrl = meta?.ArtworkUrl;
         var artLookedUp = true;
         if (artUrl is null && settings.AlbumArtEnabled)
@@ -82,13 +82,13 @@ internal sealed class SongEnricher(
             try
             {
                 artUrl = await artFallback.FindCoverArtUrlAsync(song.Title, song.Artist, cancellationToken).ConfigureAwait(false);
-                _log.LogDebug("iTunes had no cover for “{Title}” — “{Artist}”; Deezer fallback → {Result}",
+                _log.LogDebug("iTunes had no cover for “{Title}” — “{Artist}”; cover fallback (Deezer, then MusicBrainz) → {Result}",
                     song.Title, song.Artist, artUrl is null ? "no cover found" : "cover found");
             }
             catch (CoverArtLookupException ex)
             {
-                artLookedUp = false;   // transient Deezer failure — leave art unflagged so it retries later
-                _log.LogWarning(ex, "Deezer cover fallback failed for “{Title}” — “{Artist}”; will retry later", song.Title, song.Artist);
+                artLookedUp = false;   // both fallbacks failed transiently — leave art unflagged so it retries later
+                _log.LogWarning(ex, "Cover fallback failed for “{Title}” — “{Artist}”; will retry later", song.Title, song.Artist);
             }
         }
 

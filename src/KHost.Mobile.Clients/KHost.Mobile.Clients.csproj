@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The vendor backends only: Apple, Deezer, LrcLib, GitHub, Spotify, YouTubeMusic. Every contract they
+  <!-- The vendor backends: Apple, Deezer, LrcLib, GitHub, MusicBrainz, Spotify, YouTubeMusic, plus Fallback/ (which
+       chains two vendors behind one capability) and Matching/ (shared pure helpers). Every contract they
        satisfy lives in Abstractions, so nothing here is referenced by name outside MauiProgram. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>

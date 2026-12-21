@@ -10,6 +10,7 @@ using KHost.Mobile.Clients.Deezer;
 using KHost.Mobile.Clients.Fallback;
 using KHost.Mobile.Clients.GitHub;
 using KHost.Mobile.Clients.LrcLib;
+using KHost.Mobile.Clients.MusicBrainz;
 using KHost.Mobile.Clients.Spotify;
 using KHost.Mobile.Clients.YouTubeMusic;
 using Microsoft.Extensions.DependencyInjection;
@@ -46,19 +47,28 @@ public static class Project
         Add(services.AddHttpClient<IYouTubeMusicImportService, YouTubeMusicImportService>());
         Add(services.AddHttpClient<ISpotifyImportService, SpotifyImportService>());
         Add(services.AddHttpClient<ITrackMetadataLookup, ITunesTrackMetadataLookup>());
-        Add(services.AddHttpClient<ICoverArtLookup, DeezerCoverArtLookup>());
         Add(services.AddHttpClient<ISpellingSuggestionLookup, DeezerSpellingSuggestionLookup>());
 
-        // Deezer is ending keyless API access (announced for January 2027), so search sits behind a fallback: iTunes
-        // answers when Deezer can't. The vendors are registered as themselves and composed here; callers still only
-        // see ISongSearch. PrimaryOutage remembers a recent Deezer failure so the next searches skip it.
+        // Deezer is ending keyless API access (announced for January 2027), so search and cover art each sit behind a
+        // fallback: iTunes for search, MusicBrainz + Cover Art Archive for art. The vendors are registered as
+        // themselves and composed here; callers still only see ISongSearch / ICoverArtLookup. PrimaryOutage is
+        // shared so an outage one of them notices skips Deezer for the other too.
         services.AddSingleton(sp => new PrimaryOutage(sp.GetService<TimeProvider>()));
+        services.AddSingleton(sp => new MusicBrainzThrottle(time: sp.GetService<TimeProvider>()));
 
         Add(services.AddHttpClient<DeezerSongSearch>());
         Add(services.AddHttpClient<ITunesSongSearch>());
         services.AddTransient<ISongSearch>(sp => new FallbackSongSearch(
             sp.GetRequiredService<DeezerSongSearch>(),
             sp.GetRequiredService<ITunesSongSearch>(),
+            sp.GetRequiredService<PrimaryOutage>()));
+
+        Add(services.AddHttpClient<DeezerCoverArtLookup>());
+        // MusicBrainz refuses requests without a descriptive User-Agent; the same client then reads the archive.
+        Add(services.AddHttpClient<MusicBrainzCoverArtLookup>(http => http.DefaultRequestHeaders.UserAgent.ParseAdd(userAgent)));
+        services.AddTransient<ICoverArtLookup>(sp => new FallbackCoverArtLookup(
+            sp.GetRequiredService<DeezerCoverArtLookup>(),
+            sp.GetRequiredService<MusicBrainzCoverArtLookup>(),
             sp.GetRequiredService<PrimaryOutage>()));
 
         Add(services.AddHttpClient<ILyricsLookup, LrcLibLyricsClient>(http =>

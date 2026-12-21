@@ -950,7 +950,7 @@ public sealed partial class MySongs : IDisposable
         item.SuggestedArtist = result.Suggestion?.Artist;
         if (item.ArtworkUrl is null && result.ArtworkUrl is not null)
             item.ArtworkUrl = result.ArtworkUrl;
-        item.ArtworkLookedUp = result.ArtworkLookedUp;   // hit or miss across both sources (unless Deezer failed transiently)
+        item.ArtworkLookedUp = result.ArtworkLookedUp;   // hit or miss across both sources (unless the cover fallback failed transiently)
         item.MetadataLookedUp = true;   // metadata attempt is done regardless of the art fallback
         await Store.UpdateAsync(item);   // persist flag + any fills; Store.Changed → RefreshAsync
 

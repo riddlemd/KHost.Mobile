@@ -321,7 +321,7 @@ public sealed class AlbumArtService(
         RaiseChanged();
     }
 
-    // iTunes first; Deezer only when iTunes has no cover.
+    // iTunes first; the cover fallback (Deezer, then MusicBrainz) only when iTunes has no cover.
     private async Task DiscoverArtworkUrlAsync(SongListItem song)
     {
         if (string.IsNullOrWhiteSpace(song.Title) || string.IsNullOrWhiteSpace(song.Artist))
@@ -340,7 +340,7 @@ public sealed class AlbumArtService(
             else
             {
                 art = await artFallback.FindCoverArtUrlAsync(song.Title, song.Artist);
-                _log.LogDebug("iTunes had no cover for “{Title}” — “{Artist}”; Deezer fallback → {Result}",
+                _log.LogDebug("iTunes had no cover for “{Title}” — “{Artist}”; cover fallback (Deezer, then MusicBrainz) → {Result}",
                     song.Title, song.Artist, art is null ? "no cover found" : "cover found");
             }
         }

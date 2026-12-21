@@ -1,9 +1,9 @@
 namespace KHost.Mobile.Clients.Fallback;
 
 /// <summary>
-/// Remembers that the primary catalogue (Deezer) recently failed while the fallback answered, so the next few
-/// minutes go straight to the fallback instead of paying for a dead request on every keystroke. One instance (a
-/// singleton), because the search chain is resolved afresh for each use.
+/// Remembers that the primary catalogue (Deezer, behind both search and cover art) recently failed while the
+/// fallback answered, so the next few minutes go straight to the fallback instead of paying for a dead request on
+/// every keystroke. One instance, shared by both fallbacks: a Deezer outage seen by search is the same outage for art.
 /// </summary>
 /// <remarks>
 /// Only a failure the fallback survived counts. When both fail the phone is offline (or everything is down), and
