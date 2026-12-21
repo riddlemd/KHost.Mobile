@@ -159,7 +159,28 @@ public sealed class ProjectTests : IDisposable
 
         using var provider = BuildProvider(_ => configured++);
 
-        Assert.Equal(8, configured);
+        Assert.Equal(9, configured);
+    }
+
+    [Fact]
+    public void Search_resolves_to_its_fallback_chain()
+    {
+        // Deezer is ending keyless access; registering a vendor straight onto the interface again would quietly
+        // drop the iTunes fallback.
+        using var provider = BuildProvider();
+
+        Assert.IsType<global::KHost.Mobile.Clients.Fallback.FallbackSongSearch>(provider.GetRequiredService<ISongSearch>());
+    }
+
+    [Fact]
+    public void The_search_chain_remembers_an_outage_across_resolves()
+    {
+        // A per-resolve copy would forget a Deezer outage between keystrokes and pay for a dead request each time.
+        using var provider = BuildProvider();
+
+        Assert.Same(
+            provider.GetRequiredService<global::KHost.Mobile.Clients.Fallback.PrimaryOutage>(),
+            provider.GetRequiredService<global::KHost.Mobile.Clients.Fallback.PrimaryOutage>());
     }
 
     [Fact]

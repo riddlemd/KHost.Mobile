@@ -11,7 +11,7 @@ public interface IAppSettings
 
     /// <summary>
     /// When true, typing a title on the Add-a-song sheet suggests matching songs underneath it: your own songs
-    /// first (offline), then an online catalogue (what you type is sent to Deezer). Picking one fills in the form.
+    /// first (offline), then an online catalogue (what you type is sent to Deezer, or to iTunes when Deezer isn't answering). Picking one fills in the form.
     /// When false the sheet is the plain form it always was.
     /// </summary>
     bool SongSearchEnabled { get; set; }

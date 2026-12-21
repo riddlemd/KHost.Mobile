@@ -7,6 +7,7 @@ using KHost.Mobile.Abstractions.Clients.Updates;
 using KHost.Mobile.Abstractions.Clients.YouTubeMusic;
 using KHost.Mobile.Clients.Apple;
 using KHost.Mobile.Clients.Deezer;
+using KHost.Mobile.Clients.Fallback;
 using KHost.Mobile.Clients.GitHub;
 using KHost.Mobile.Clients.LrcLib;
 using KHost.Mobile.Clients.Spotify;
@@ -47,7 +48,18 @@ public static class Project
         Add(services.AddHttpClient<ITrackMetadataLookup, ITunesTrackMetadataLookup>());
         Add(services.AddHttpClient<ICoverArtLookup, DeezerCoverArtLookup>());
         Add(services.AddHttpClient<ISpellingSuggestionLookup, DeezerSpellingSuggestionLookup>());
-        Add(services.AddHttpClient<ISongSearch, DeezerSongSearch>());
+
+        // Deezer is ending keyless API access (announced for January 2027), so search sits behind a fallback: iTunes
+        // answers when Deezer can't. The vendors are registered as themselves and composed here; callers still only
+        // see ISongSearch. PrimaryOutage remembers a recent Deezer failure so the next searches skip it.
+        services.AddSingleton(sp => new PrimaryOutage(sp.GetService<TimeProvider>()));
+
+        Add(services.AddHttpClient<DeezerSongSearch>());
+        Add(services.AddHttpClient<ITunesSongSearch>());
+        services.AddTransient<ISongSearch>(sp => new FallbackSongSearch(
+            sp.GetRequiredService<DeezerSongSearch>(),
+            sp.GetRequiredService<ITunesSongSearch>(),
+            sp.GetRequiredService<PrimaryOutage>()));
 
         Add(services.AddHttpClient<ILyricsLookup, LrcLibLyricsClient>(http =>
         {

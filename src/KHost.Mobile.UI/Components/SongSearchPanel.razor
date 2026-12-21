@@ -90,7 +90,7 @@
 
         @if (_hits is { Count: > 0 })
         {
-            <div class="song-search__foot"><span>Results from <b>Deezer</b></span><span>Not listed? Keep typing.</span></div>
+            <div class="song-search__foot"><span>Results from <b>@_hits[0].Source</b></span><span>Not listed? Keep typing.</span></div>
         }
     </div>
 }

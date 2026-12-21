@@ -27,5 +27,10 @@ public interface ISongSearch
 /// <param name="ArtworkUrl">That album's cover at full size, to keep on the song once it's added; or null.</param>
 /// <param name="ThumbnailUrl">The same cover small enough for a list row; or null.</param>
 /// <param name="OtherVersions">How many other versions of the same song were folded into this hit.</param>
+/// <param name="Source">
+/// The catalogue that answered, as credited on screen ("Deezer", "iTunes"). Rides on each hit because a fallback
+/// can answer instead of the usual catalogue, and the credit has to name whichever one did.
+/// </param>
 public sealed record SongSearchHit(
-    string Title, string Artist, string? Album, string? ArtworkUrl, string? ThumbnailUrl, int OtherVersions);
+    string Title, string Artist, string? Album, string? ArtworkUrl, string? ThumbnailUrl, int OtherVersions,
+    string Source);
